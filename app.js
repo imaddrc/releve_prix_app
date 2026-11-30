@@ -1,18 +1,46 @@
 window.addEventListener("error",e=>{const m=document.getElementById("err");if(m){m.style.display="block";m.textContent="⚠️ خطأ: "+e.message+" ("+String(e.filename||"").split("/").pop()+":"+e.lineno+")"}});
-const VERSION=12;
+const VERSION=16;
 const TYPES=[["سوق تجزئة","🛒"],["سوق جملة","🏬"],["سوبرماركت","🏪"],["محل تجاري","🏠"]];
-const CATS=[["الخضر","🥕"],["الفواكه","🍎"],["مواد غذائية أساسية","🌾"],["اللحوم","🍗"]];
-const PRODUCTS=[
-["الخضر","طماطم","1 كلغ"],["الخضر","بصل","1 كلغ"],["الخضر","جزر","1 كلغ"],
-["الفواكه","تفاح","1 كلغ"],["الفواكه","موز","1 كلغ"],["الفواكه","برتقال","1 كلغ"],
-["مواد غذائية أساسية","فرينة","1 كلغ"],["مواد غذائية أساسية","سميد","25 كلغ"],["مواد غذائية أساسية","زيت","5 لتر"],
-["اللحوم","لحوم بيضاء (دجاج)","1 كلغ"],["اللحوم","لحم البقر المحلي","1 كلغ"],["اللحوم","بيض","بالوحدة"]
+/* الفئات بترتيبها الافتراضي (يمكن للعون تغيير الترتيب من زر «تعديل الترتيب») */
+const CATS=[["الحبوب ومشتقاتها","🌾"],["البقوليات الجافة","🫘"],["المواد الغذائية الأساسية والتحويلية","🛒"],["الحليب ومنتجاته وتغذية الأطفال","🍼"],["المكسرات والفواكه المجففة والتمور","🥜"],["الخضر","🥕"],["الفواكه","🍎"],["اللحوم والمنتجات الحيوانية والسمكية","🥩"],["المياه والمشروبات","💧"]];
+/* المنتجات: [الفئة، الاسم، الوحدة] — الوحدات قابلة للتعديل هنا */
+const DEFAULT_PRODUCTS=[
+["الحبوب ومشتقاتها","سميد ممتاز","25 كلغ"],["الحبوب ومشتقاتها","سميد عادي","25 كلغ"],["الحبوب ومشتقاتها","فرينة","1 كلغ"],
+["الحبوب ومشتقاتها","عجائن غذائية","500 غ"],["الحبوب ومشتقاتها","كسكس عادي","1 كلغ"],["الحبوب ومشتقاتها","أرز","1 كلغ"],["الحبوب ومشتقاتها","خميرة جافة","11 غ"],
+["البقوليات الجافة","فاصولياء جافة","1 كلغ"],["البقوليات الجافة","حمص","1 كلغ"],["البقوليات الجافة","عدس","1 كلغ"],
+["المواد الغذائية الأساسية والتحويلية","زيت غذائي مصفى","5 لتر"],["المواد الغذائية الأساسية والتحويلية","سكر أبيض","1 كلغ"],["المواد الغذائية الأساسية والتحويلية","طماطم مصبرة","500 غ"],
+["المواد الغذائية الأساسية والتحويلية","شاي","250 غ"],["المواد الغذائية الأساسية والتحويلية","قهوة (بن)","250 غ"],
+["الحليب ومنتجاته وتغذية الأطفال","مسحوق حليب الكبار","500 غ"],["الحليب ومنتجاته وتغذية الأطفال","مسحوق حليب الأطفال","400 غ"],["الحليب ومنتجاته وتغذية الأطفال","فرينة الأطفال","400 غ"],
+["المكسرات والفواكه المجففة والتمور","اللوز","1 كلغ"],["المكسرات والفواكه المجففة والتمور","البرقوق المجفف","1 كلغ"],["المكسرات والفواكه المجففة والتمور","الزبيب","1 كلغ"],
+["المكسرات والفواكه المجففة والتمور","المشمش المجفف","1 كلغ"],["المكسرات والفواكه المجففة والتمور","التمور","1 كلغ"],
+["الخضر","الجزر","1 كلغ"],["الخضر","القرعة","1 كلغ"],["الخضر","الخس","1 كلغ"],["الخضر","البصل الأخضر","1 كلغ"],["الخضر","البصل","1 كلغ"],["الخضر","الثوم","1 كلغ"],
+["الخضر","الثوم الأخضر","1 كلغ"],["الخضر","الفلفل الحار","1 كلغ"],["الخضر","الفلفل الحلو","1 كلغ"],["الخضر","البطاطا","1 كلغ"],["الخضر","الطماطم","1 كلغ"],
+["الخضر","الشمندر","1 كلغ"],["الخضر","الفاصولياء الخضراء","1 كلغ"],["الخضر","الخيار","1 كلغ"],["الخضر","اللفت","1 كلغ"],
+["الفواكه","البرتقال","1 كلغ"],["الفواكه","التفاح المحلي","1 كلغ"],["الفواكه","البطيخ الأصفر","1 كلغ"],["الفواكه","المشمش","1 كلغ"],["الفواكه","الخوخ","1 كلغ"],
+["الفواكه","البطيخ الأحمر (الدلاع)","1 كلغ"],["الفواكه","الفراولة","1 كلغ"],["الفواكه","العنب","1 كلغ"],["الفواكه","الموز","1 كلغ"],
+["اللحوم والمنتجات الحيوانية والسمكية","لحم البقر المحلي","1 كلغ"],["اللحوم والمنتجات الحيوانية والسمكية","لحم البقر المعبأ بتفريغ الهواء","1 كلغ"],["اللحوم والمنتجات الحيوانية والسمكية","لحم البقر الطازج (ذبيحة)","1 كلغ"],
+["اللحوم والمنتجات الحيوانية والسمكية","لحم الخروف المحلي","1 كلغ"],["اللحوم والمنتجات الحيوانية والسمكية","لحم الخروف المعبأ بتفريغ الهواء","1 كلغ"],["اللحوم والمنتجات الحيوانية والسمكية","لحم الخروف الطازج (ذبيحة)","1 كلغ"],
+["اللحوم والمنتجات الحيوانية والسمكية","اللحوم البيضاء (الدجاج)","1 كلغ"],["اللحوم والمنتجات الحيوانية والسمكية","البيض","بالوحدة"],["اللحوم والمنتجات الحيوانية والسمكية","السردين","1 كلغ"],
+["اللحوم والمنتجات الحيوانية والسمكية","التونة الكاملة","علبة"],["اللحوم والمنتجات الحيوانية والسمكية","التونة المفتتة","علبة"],
+["المياه والمشروبات","المياه المعدنية / مياه المنبع","1.5 لتر"]
 ].map(([cat,name,unit])=>({cat,name,unit}));
+/* قائمة المنتجات القابلة للتحيين (تُحفظ في الهاتف عند الإضافة أو الحذف أو التعديل) */
+function loadProducts(){try{const j=JSON.parse(localStorage.getItem("prods")||"null");if(Array.isArray(j)&&j.length&&j.every(p=>p&&p.cat&&p.name))return j}catch(e){}return DEFAULT_PRODUCTS.map(p=>({...p}))}
+let PRODUCTS=loadProducts();
 const AV=[["كثرة","بكثرة"],["متوسط","متوسط"],["قليل","بقليل"],["غير متوفر","غير متوفر"]];
 const TARGET=5,MAXP=20; /* العدّاد من 20 (الحد الأقصى لكل منتج في البلدية خلال اليوم) — يصبح أخضر ابتداءً من TARGET=5 */
-const PICS={"طماطم":"🍅","بصل":"🧅","جزر":"🥕","تفاح":"🍎","موز":"🍌","برتقال":"🍊"}; /* صور الخضر والفواكه */
-const pic=n=>PICS[n]?`<span class="pic">${PICS[n]}</span>`:"";
-const SZ=["كبير","متوسط","صغير"],SIZED=["الخضر","الفواكه"];
+/* صور المنتجات: [رمز تعبيري, اسم ملف الصورة في مجلد img أو ""] — إن غاب الملف يظهر الرمز */
+const PICS={"الطماطم":["🍅","tomato"],"البصل":["🧅","onion"],"الجزر":["🥕","carrot"],"التفاح المحلي":["🍎","apple"],"الموز":["🍌","banana"],"البرتقال":["🍊","orange"],
+"البطاطا":["🥔",""],"الخيار":["🥒",""],"الخس":["🥬",""],"الثوم":["🧄",""],"الثوم الأخضر":["🧄",""],"الفلفل الحار":["🌶️",""],"الفلفل الحلو":["🫑",""],"القرعة":["🎃",""],"الفاصولياء الخضراء":["🫛",""],"البصل الأخضر":["🌱",""],
+"المشمش":["🍑",""],"الخوخ":["🍑",""],"الفراولة":["🍓",""],"العنب":["🍇",""],"البطيخ الأحمر (الدلاع)":["🍉",""],"البطيخ الأصفر":["🍈",""],
+"أرز":["🍚",""],"عجائن غذائية":["🍝",""],"شاي":["🍵",""],"قهوة (بن)":["☕",""],"مسحوق حليب الكبار":["🥛",""],"مسحوق حليب الأطفال":["🍼",""],"فرينة الأطفال":["🍼",""],
+"اللوز":["🥜",""],"البيض":["🥚",""],"السردين":["🐟",""],"التونة الكاملة":["🐟",""],"التونة المفتتة":["🐟",""],"اللحوم البيضاء (الدجاج)":["🍗",""],
+"لحم البقر المحلي":["🥩",""],"لحم البقر المعبأ بتفريغ الهواء":["🥩",""],"لحم البقر الطازج (ذبيحة)":["🥩",""],"لحم الخروف المحلي":["🥩",""],"لحم الخروف المعبأ بتفريغ الهواء":["🥩",""],"لحم الخروف الطازج (ذبيحة)":["🥩",""],
+"المياه المعدنية / مياه المنبع":["💧",""],"فاصولياء جافة":["🫘",""],"زيت غذائي مصفى":["🫒",""]};
+const pic=n=>{const p=PICS[n];if(!p)return"";
+ return p[1]?`<span class="pic"><img src="img/${p[1]}.jpg" alt="" onerror="this.parentNode.textContent='${p[0]}'"></span>`:`<span class="pic">${p[0]}</span>`};
+const bgStyle=n=>PICS[n]&&PICS[n][1]?` style="--bg:url(img/${PICS[n][1]}.jpg)"`:"";
+const SZ=["كبيرة","متوسطة","صغيرة"],SIZED=["الخضر","الفواكه"];
 const $=s=>document.querySelector(s);
 const DIRS=["سطيف","بجاية","جيجل","ميلة","مسيلة","برج بوعريريج","بوسعادة"];
 const S={dir:"",commune:"",type:"",point:"",cat:"",lat:null,lng:null,acc:null};
@@ -37,7 +65,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const keyOf=p=>[today(),S.commune,S.type,S.point,p].join("|");
 
 /* ---------- navigation ---------- */
-const TITLES={home:"رصد الأسعار",setup:"نقطة البيع",cats:"الفئات",prods:"المنتجات",prog:"المتابعة",exp:"التصدير والإرسال"};
+const TITLES={manage:"تحيين المنتجات",home:"رصد الأسعار",setup:"نقطة البيع",cats:"الفئات",prods:"المنتجات",prog:"المتابعة",exp:"التصدير والإرسال"};
 function go(n,push=true){
  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));
  $("#s-"+n).classList.add("on");$("#title").textContent=TITLES[n];
@@ -94,28 +122,69 @@ function startNew(){if(!S.dir){toast("اختر المديرية أولاً");ret
  $("#commune").value=localStorage.getItem("commune")||"";$("#point").value="";
  renderTypes();validate();go("setup")}
 function startNewPointSameCommune(){S.type="";S.point="";clearLoc();$("#point").value="";renderTypes();validate();stack=["home"];go("setup")}
-async function toCats(){
+async function toCats(){editOrder=false;
  validate();if(!(S.commune&&S.type&&S.point)){toast("أكمل البيانات");return}
  if(S.lat==null){const ex=(await getAll()).find(r=>samePt(r)&&r.lat!=null);if(ex){S.lat=ex.lat;S.lng=ex.lng;S.acc=ex.acc}}
  localStorage.setItem("commune",S.commune);
  renderCats();go("cats");
 }
 function ctxHTML(){return `🏛 ${esc(S.dir)}<br>📍 ${esc(S.commune)} — ${esc(S.type)} — <b>${esc(S.point)}</b>`}
+/* ---------- ترتيب الفئات (يُحفظ في الهاتف) ---------- */
+let editOrder=false;
+function catList(){
+ let o=[];try{o=JSON.parse(localStorage.getItem("catOrder")||"[]")}catch(e){}
+ const names=CATS.map(c=>c[0]);
+ const ord=[...o.filter(n=>names.includes(n)),...names.filter(n=>!o.includes(n))];
+ return ord.map(n=>CATS.find(c=>c[0]===n));
+}
+function saveOrder(l){try{localStorage.setItem("catOrder",JSON.stringify(l.map(c=>c[0])))}catch(e){}}
+const orderedProducts=()=>catList().flatMap(([c])=>PRODUCTS.filter(p=>p.cat===c));
+function moveCat(i,d){const l=catList(),j=i+d;if(j<0||j>=l.length)return;[l[i],l[j]]=[l[j],l[i]];saveOrder(l);renderCats()}
+function toggleOrder(){editOrder=!editOrder;renderCats()}
+function resetOrder(){try{localStorage.removeItem("catOrder")}catch(e){}renderCats();toast("تمت استعادة الترتيب الافتراضي")}
 async function renderCats(){
  $("#ctx1").innerHTML=ctxHTML();
  const a=(await getAll()).filter(samePt);
- $("#cats").innerHTML=CATS.map(([n,i])=>{const c=new Set(a.filter(r=>r.cat===n).map(r=>r.product)).size;
-  return `<button class="card" data-v="${n}"><span class="ic">${i}</span>${n}${c?`<br><small style="color:var(--g)">✔ ${c} منتج</small>`:""}</button>`}).join("");
+ const l=catList();
+ $("#ordBtn").textContent=editOrder?"✔ تم — حفظ الترتيب":"↕ تعديل ترتيب الفئات";
+ $("#ordReset").style.display=editOrder?"":"none";
+ $("#cats").className=editOrder?"":"grid";
+ if(editOrder){
+  $("#cats").innerHTML=l.map(([n,i],k)=>`<div class="ordrow"><span class="ic">${i}</span><span class="on">${esc(n)}</span><button class="mv" ${k===0?"disabled":""} onclick="moveCat(${k},-1)">▲</button><button class="mv" ${k===l.length-1?"disabled":""} onclick="moveCat(${k},1)">▼</button></div>`).join("");
+  return;
+ }
+ $("#cats").innerHTML=l.filter(([n])=>PRODUCTS.some(p=>p.cat===n)).map(([n,i])=>{const c=new Set(a.filter(r=>r.cat===n).map(r=>r.product)).size,t=PRODUCTS.filter(p=>p.cat===n).length;
+  return `<button class="card" data-v="${esc(n)}"><span class="ic">${i}</span>${esc(n)}${c?`<br><small style="color:var(--g)">✔ <bdi dir="ltr">${c} / ${t}</bdi> منتج</small>`:""}</button>`}).join("");
  $("#cats").querySelectorAll(".card").forEach(b=>b.onclick=()=>openCat(b.dataset.v));
 }
 
 /* ---------- products ---------- */
 const samePt=r=>r.date===today()&&(r.dir||S.dir)===S.dir&&r.commune===S.commune&&r.type===S.type&&r.point===S.point;
+/* آخر رصد سابق لنفس المنتج في نفس نقطة البيع (نفس البلدية والنوع والاسم) — مرجع «السعر ثابت» */
+/* الأسعار الثابتة: فقط للفئات غير الخضر والفواكه، ومن التسجيلات التي فُعّلت فيها خانة «السعر ثابت» */
+function prevList(name){
+ if(SIZED.includes(S.cat))return[];
+ const t=today();
+ const base=allCache.filter(r=>(r.dir||S.dir)===S.dir&&r.commune===S.commune&&r.product===name&&r.date<t&&r.price>0&&r.fixed);
+ const pick=a=>{const d=a.reduce((m,r)=>r.date>m?r.date:m,"");return a.filter(r=>r.date===d).sort((x,y)=>(x.seq||0)-(y.seq||0)).map(r=>({price:r.price,date:r.date,avail:r.avail,size:r.size||""}))};
+ const same=base.filter(r=>r.type===S.type&&r.point===S.point);
+ if(same.length)return pick(same);
+ return base.length?pick(base).slice(0,1):[]; /* نفس البلدية، نقطة بيع أخرى: سعر واحد */
+}
+const blank=ref=>({avail:"",price:"",size:"",fixed:false,ref:ref||null});
+const fromPrev=ref=>({avail:ref.avail,price:String(ref.price),size:ref.size,fixed:true,ref});
 async function openCat(cat,fresh){
  S.cat=cat;S.fresh=!!fresh;allCache=await getAll();cur={};
  PRODUCTS.filter(p=>p.cat===cat).forEach(p=>{
   const rs=allCache.filter(r=>samePt(r)&&r.product===p.name).sort((a,b)=>(a.seq||0)-(b.seq||0));
-  cur[p.name]=fresh?[{avail:"",price:"",size:""}]:(rs.length?[...rs.map(r=>({avail:r.avail,price:r.price>0?String(r.price):"",size:r.size||""})),{avail:"",price:"",size:""}]:[{avail:"",price:"",size:""}]);
+  const pv=prevList(p.name);
+  if(!fresh&&rs.length){
+   cur[p.name]=[...rs.map((r,i)=>({avail:r.avail,price:r.price>0?String(r.price):"",size:r.size||"",fixed:!!r.fixed,ref:pv[i]||null})),blank()];
+  }else{
+   /* لا تسجيلات اليوم: تُعبَّأ أسعار الرصد السابق وخانة «ثابت» مفعّلة افتراضياً */
+   const rest=pv.slice(rs.length);
+   cur[p.name]=[...rest.map(fromPrev),blank()];
+  }
  });
  const prev=allCache.filter(r=>samePt(r)&&r.cat===cat&&r.price>0).length;
  $("#ctx2").innerHTML=ctxHTML()+`<br>الفئة: <b>${esc(cat)}</b>`+(fresh&&prev?`<br>➕ نموذج جديد — الأسعار السابقة (${prev}) محفوظة وتُحسب في العدّاد`:"");
@@ -125,18 +194,19 @@ function othersCount(name){
  return allCache.filter(r=>r.date===today()&&(r.dir||S.dir)===S.dir&&r.commune===S.commune&&r.product===name&&r.price>0&&(S.fresh||!samePt(r))).length;
 }
 function findInput(n,i){
- for(const el of document.querySelectorAll(".prod"))if(el.dataset.n===n){const x=el.querySelectorAll(".ent")[i];return x&&x.querySelector("input")}
+ for(const el of document.querySelectorAll(".prod"))if(el.dataset.n===n){const x=el.querySelectorAll(".ent")[i];return x&&x.querySelector(".price input")}
 }
 function renderProds(){
  $("#plist").innerHTML=PRODUCTS.filter(p=>p.cat===S.cat).map(p=>{
   const es=cur[p.name];
-  return `<div class="prod" data-n="${esc(p.name)}">
+  return `<div class="prod" data-n="${esc(p.name)}"${bgStyle(p.name)}>
   <div class="top"><div>${pic(p.name)}<span class="nm">${esc(p.name)}</span> <span class="un">— ${esc(p.unit)}</span></div><span class="badge"></span></div>
   ${es.map((c,i)=>`<div class="ent" data-i="${i}">
    ${es.length>1?`<div class="muted" style="margin-top:6px">السعر ${i+1}</div>`:""}
    <div class="chips">${AV.map(([v,l])=>`<button class="chip ${c.avail===v?"sel":""}" data-v="${v}">${l}</button>`).join("")}</div>
-   ${SIZED.includes(p.cat)?`<div class="sizes"><b>الحجم</b>${SZ.map(v=>`<button class="szc ${c.size===v?"sel":""}" data-s="${v}">${v}</button>`).join("")}</div>`:""}
-   <div class="price"><input type="number" inputmode="decimal" min="0" step="any" placeholder="السعر" value="${esc(c.price)}" ${c.avail==="غير متوفر"?"disabled":""}><span>دج</span>${es.length>1?`<button class="rm">✕</button>`:""}</div>
+   ${SIZED.includes(p.cat)?`<div class="sizes"><b>النوعية</b>${SZ.map(v=>`<button class="szc ${c.size===v?"sel":""}" data-s="${v}">${v}</button>`).join("")}</div>`:""}
+   ${!SIZED.includes(p.cat)&&c.avail!=="غير متوفر"?`<label class="fx"><input type="checkbox" class="fxc" ${c.fixed?"checked":""}> 🔒 السعر ثابت — لا يُعاد إدخاله${c.ref?` <small>(رصد ${c.ref.date}: <bdi dir="ltr">${c.ref.price}</bdi> دج)</small>`:""}</label>`:""}
+   <div class="price"><input type="number" inputmode="decimal" min="0" step="any" placeholder="${c.ref&&!c.fixed?esc("كان: "+c.ref.price):"السعر"}" value="${esc(c.price)}" ${c.avail==="غير متوفر"?"disabled":""}${c.fixed?" readonly":""}><span>دج</span>${es.length>1?`<button class="rm">✕</button>`:""}</div>
   </div>`).join("")}
   <button class="addp">＋ سعر آخر لنفس المنتج (محل آخر في السوق)</button>
   </div>`}).join("");
@@ -146,17 +216,28 @@ function renderProds(){
    const i=+ent.dataset.i;
    ent.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{
     const v=b.dataset.v,c=cur[n][i];c.avail=c.avail===v?"":v;
-    if(c.avail==="غير متوفر")c.price="";
+    if(c.avail==="غير متوفر"){c.price="";c.fixed=false}
     renderProds();
    });
-   ent.querySelector("input").oninput=e=>{const c=cur[n][i];c.price=e.target.value;
+   const fx=ent.querySelector(".fxc");
+   if(fx)fx.onchange=()=>{const c=cur[n][i],inp=ent.querySelector(".price input");
+    if(fx.checked){
+     if(!(parseFloat(c.price)>0)){
+      if(c.ref){c.price=String(c.ref.price);inp.value=c.price}
+      else{fx.checked=false;toast("أدخل السعر أولاً ثم فعّل الخانة");return}
+     }
+     if(!c.avail){c.avail="متوسط";ent.querySelectorAll(".chip").forEach(x=>x.classList.toggle("sel",x.dataset.v===c.avail))}
+     c.fixed=true;inp.readOnly=true;inp.placeholder="السعر";
+    }else{c.fixed=false;c.price="";inp.value="";inp.readOnly=false;inp.placeholder=c.ref?"كان: "+c.ref.price:"السعر";inp.focus()}
+    badge(el,n)};
+   ent.querySelector(".price input").oninput=e=>{const c=cur[n][i];c.price=e.target.value;
     if(c.price&&!c.avail){c.avail="متوسط";ent.querySelectorAll(".chip").forEach(x=>x.classList.toggle("sel",x.dataset.v===c.avail))}
     badge(el,n)};
    ent.querySelectorAll(".szc").forEach(b=>b.onclick=()=>{const c=cur[n][i];c.size=c.size===b.dataset.s?"":b.dataset.s;ent.querySelectorAll(".szc").forEach(x=>x.classList.toggle("sel",x.dataset.s===c.size))});
    const rm=ent.querySelector(".rm");
    if(rm)rm.onclick=()=>{cur[n].splice(i,1);renderProds()};
   });
-  el.querySelector(".addp").onclick=()=>{if(othersCount(n)+cur[n].length>=MAXP){toast(`الحد الأقصى ${MAXP} سعراً لهذا المنتج`);return}cur[n].push({avail:"",price:"",size:""});renderProds();
+  el.querySelector(".addp").onclick=()=>{if(othersCount(n)+cur[n].length>=MAXP){toast(`الحد الأقصى ${MAXP} سعراً لهذا المنتج`);return}cur[n].push(blank(prevList(n)[cur[n].length+(S.fresh?allCache.filter(r=>samePt(r)&&r.product===n).length:0)]));renderProds();
    const inp=findInput(n,cur[n].length-1);if(inp)inp.scrollIntoView({block:"center"})};
   badge(el,n);
  });
@@ -182,7 +263,7 @@ async function saveCat(again){
    const price=parseFloat(c.price);
    if(!c.avail&&!(price>0))continue;
    await put({key:[today(),S.dir,S.commune,S.type,S.point,p.name,seq].join("|"),seq,dir:S.dir,date:today(),time:nowT(),commune:S.commune,type:S.type,point:S.point,cat:p.cat,
-    lat:S.lat,lng:S.lng,acc:S.acc,product:p.name,unit:p.unit,size:SIZED.includes(p.cat)?(c.size||""):"",price:price>0?price:0,avail:c.avail||"متوسط"});
+    lat:S.lat,lng:S.lng,acc:S.acc,product:p.name,unit:p.unit,size:SIZED.includes(p.cat)?(c.size||""):"",price:price>0?price:0,avail:c.avail||"متوسط",fixed:!!(c.fixed&&price>0)});
    seq++;n++;
   }
  }
@@ -208,16 +289,16 @@ async function drawProg(a){
  const rows=a.filter(r=>r.commune===c&&r.date===d);
  const pts=new Set(rows.map(r=>r.type+"|"+r.point));
  $("#ptab").innerHTML=`<tr><th>المنتج</th><th>الأسعار</th><th>متوفر</th><th>غير متوفر</th></tr>`+
- PRODUCTS.map(p=>{const r=rows.filter(x=>x.product===p.name);
+ orderedProducts().map((p,k,arr)=>{const r=rows.filter(x=>x.product===p.name);
   const np=r.filter(x=>x.price>0).length,nu=r.filter(x=>x.avail==="غير متوفر").length,na=r.length-nu;
-  return `<tr><td>${pic(p.name)}${esc(p.name)} <small class="muted">${esc(p.unit)}</small></td><td style="color:${np>=TARGET?"var(--g)":"var(--rd)"};font-weight:700"><bdi dir="ltr">${np} / ${MAXP}</bdi></td><td>${na}</td><td>${nu}</td></tr>`}).join("");
+  return (k===0||arr[k-1].cat!==p.cat?`<tr class="gr"><td colspan="4">${esc(p.cat)}</td></tr>`:"")+`<tr><td>${pic(p.name)}${esc(p.name)} <small class="muted">${esc(p.unit)}</small></td><td style="color:${np>=TARGET?"var(--g)":"var(--rd)"};font-weight:700"><bdi dir="ltr">${np} / ${MAXP}</bdi></td><td>${na}</td><td>${nu}</td></tr>`}).join("");
  $("#pnote").textContent=`عدد نقاط البيع المعاينة: ${pts.size}. الأحمر = أقل من 5 أسعار، والأخضر ابتداءً من 5 (الحد الأقصى 20).`;
 }
 
 /* ---------- export ---------- */
-const HEAD=["المديرية","التاريخ","الوقت","البلدية","نوع نقطة البيع","نقطة البيع","الفئة","المنتج","الوحدة","الحجم","السعر (دج)","درجة التوفر","خط العرض","خط الطول","الدقة (م)","رابط الخريطة"];
+const HEAD=["المديرية","التاريخ","الوقت","البلدية","نوع نقطة البيع","نقطة البيع","الفئة","المنتج","الوحدة","الحجم","السعر (دج)","درجة التوفر","خط العرض","خط الطول","الدقة (م)","رابط الخريطة","سعر ثابت"];
 const AVL={"كثرة":"متوفر بكثرة","متوسط":"متوفر بكمية متوسطة","قليل":"متوفر بقليل","غير متوفر":"غير متوفر"};
-const toRow=r=>[r.dir||"",r.date,r.time,r.commune,r.type,r.point,r.cat,r.product,r.unit,r.size||"",r.price>0?r.price:"",AVL[r.avail]||r.avail,r.lat!=null?+r.lat.toFixed(6):"",r.lat!=null?+r.lng.toFixed(6):"",r.acc!=null?Math.round(r.acc):"",r.lat!=null?`https://maps.google.com/?q=${r.lat},${r.lng}`:""];
+const toRow=r=>[r.dir||"",r.date,r.time,r.commune,r.type,r.point,r.cat,r.product,r.unit,r.size||"",r.price>0?r.price:"",AVL[r.avail]||r.avail,r.lat!=null?+r.lat.toFixed(6):"",r.lat!=null?+r.lng.toFixed(6):"",r.acc!=null?Math.round(r.acc):"",r.lat!=null?`https://maps.google.com/?q=${r.lat},${r.lng}`:"",r.fixed?"نعم":""];
 const SH=["المديرية","التاريخ","البلدية","الفئة","المنتج","الوحدة","الحجم","عدد الأسعار","أدنى سعر","أعلى سعر","المتوسط","الوسيط"];
 function med(a){const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2}
 const r2=x=>Math.round(x*100)/100;
@@ -317,7 +398,7 @@ async function summary(only){
  let any=false;
  for(const k in by){
   const R=by[k];let blk=`\n📍 ${k}\n`;const warn=[];
-  PRODUCTS.forEach(p=>{
+  orderedProducts().forEach(p=>{
    const pr=R.filter(r=>r.product===p.name);
    const v=pr.filter(r=>r.price>0).map(r=>r.price);
    const un=pr.filter(r=>r.avail==="غير متوفر").length;
@@ -341,12 +422,57 @@ async function summary(only){
  return t;
 }
 async function shareWA(){window.open("https://wa.me/?text="+encodeURIComponent(await summary(true)),"_blank")}
-async function shareMail(){location.href="mailto:?subject="+encodeURIComponent("رصد الأسعار")+"&body="+encodeURIComponent(await summary())}
+/* البريد: الملف المرفق لا يمكن إرفاقه عبر رابط mailto، لذا نستعمل قائمة المشاركة بالملف (Gmail وغيره) */
+async function shareMail(){
+ const f=await makeFile("xlsx");if(!f)return;
+ const subject="رصد الأسعار — "+($("#edate").value||"كل البيانات");
+ try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:subject,text:await summary()});return}}catch(e){if(e.name==="AbortError")return}
+ download(f);
+ location.href="mailto:?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent("مرفق: "+f.name+"\n(أرفق الملف الذي تم تنزيله في هاتفك — مجلد التنزيلات)");
+ toast("تم تنزيل الملف — أرفقه في رسالة البريد");
+}
 async function wipe(){
  const d=$("#edate").value;
  if(!confirm(d?`حذف كل بيانات ${d} ؟ (تأكد أنك صدّرتها)`:"حذف كل البيانات المحفوظة ؟ (تأكد أنك صدّرتها)"))return;
  const a=await getAll();for(const r of a)if((!d||r.date===d)&&(!$("#edir").value||(r.dir||"")===$("#edir").value))await del(r.key);
  toast("تم الحذف");go("home");
+}
+
+/* ---------- تحيين المنتجات ---------- */
+let mEdit=-1;
+function showManage(){
+ $("#mcat").innerHTML=CATS.map(([n])=>`<option>${esc(n)}</option>`).join("");
+ $("#mcat").onchange=()=>{mEdit=-1;renderManage()};
+ mEdit=-1;renderManage();go("manage");
+}
+function renderManage(){
+ const c=$("#mcat").value;
+ const l=PRODUCTS.map((p,i)=>[p,i]).filter(([p])=>p.cat===c);
+ $("#mlist").innerHTML=l.length?l.map(([p,i])=>`<div class="ordrow${i===mEdit?" editing":""}"><span class="on">${esc(p.name)} <small class="muted">— ${esc(p.unit)}</small></span><button class="mv" onclick="editProd(${i})">✎</button><button class="mv" style="color:var(--rd)" onclick="delProd(${i})">🗑</button></div>`).join(""):'<p class="muted">لا توجد منتجات في هذه الفئة</p>';
+ const e=mEdit>=0?PRODUCTS[mEdit]:null;
+ $("#mname").value=e?e.name:"";$("#munit").value=e?e.unit:"";
+ $("#mok").textContent=e?"💾 حفظ التعديل":"➕ إضافة المنتج";
+ $("#mcancel").style.display=e?"":"none";
+ $("#mform").querySelector("h2").textContent=e?"تعديل المنتج":"إضافة منتج جديد";
+}
+function editProd(i){mEdit=i;renderManage();$("#mname").focus()}
+function cancelEdit(){mEdit=-1;renderManage()}
+function saveProduct(){
+ const name=$("#mname").value.trim(),unit=$("#munit").value.trim()||"1 كلغ",cat=$("#mcat").value;
+ if(!name){toast("اكتب اسم المنتج");return}
+ if(PRODUCTS.some((p,i)=>i!==mEdit&&p.cat===cat&&p.name===name)){toast("هذا المنتج موجود في الفئة");return}
+ if(mEdit>=0){PRODUCTS[mEdit].name=name;PRODUCTS[mEdit].unit=unit}else PRODUCTS.push({cat,name,unit});
+ persistProducts();mEdit=-1;renderManage();toast("تم الحفظ");
+}
+function persistProducts(){try{localStorage.setItem("prods",JSON.stringify(PRODUCTS))}catch(e){toast("تعذّر حفظ القائمة في هذا المتصفح")}}
+function delProd(i){
+ if(!confirm(`حذف «${PRODUCTS[i].name}» من القائمة؟ (الأسعار المسجَّلة سابقاً تبقى محفوظة)`))return;
+ PRODUCTS.splice(i,1);persistProducts();mEdit=-1;renderManage();
+}
+function resetProducts(){
+ if(!confirm("استعادة قائمة المنتجات الافتراضية؟ (تُحذف المنتجات المضافة والتعديلات)"))return;
+ try{localStorage.removeItem("prods")}catch(e){}
+ PRODUCTS=loadProducts();mEdit=-1;renderManage();toast("تمت استعادة القائمة");
 }
 
 /* ---------- init ---------- */
@@ -362,6 +488,6 @@ function initDir(){
  gateHome();
 }
 initDir();
-
+$("#ver").textContent="النسخة "+VERSION;
 openDB().then(refreshHome);
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
