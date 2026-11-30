@@ -1,8 +1,14 @@
-const V = "prix-v001";
-const FILES = ["./", "index.html", "style.css", "app.js", "manifest.json", "icon.svg"];
+const V = "prix-v01";
+const CORE = ["./", "index.html", "style.css", "app.js", "manifest.json", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"];
+/* الصور اختيارية: غياب أحدها لا يُفشل التثبيت */
+const IMGS = ["tomato", "onion", "carrot", "apple", "banana", "orange"].map(n => "img/" + n + ".jpg");
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(
+    caches.open(V)
+      .then(c => c.addAll(CORE).then(() => Promise.allSettled(IMGS.map(u => c.add(u)))))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener("activate", e => {
