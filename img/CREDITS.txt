@@ -1,1 +1,3 @@
-
+Photos: Fruits-360 dataset (Mihai Oltean, Horea Muresan) — licence CC BY-SA 4.0
+https://github.com/Horea94/Fruit-Images-Dataset
+Pour remplacer une photo : déposer un fichier du même nom (tomato.jpg, onion.jpg, carrot.jpg, apple.jpg, banana.jpg, orange.jpg).
