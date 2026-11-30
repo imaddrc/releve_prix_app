@@ -488,6 +488,6 @@ function initDir(){
  gateHome();
 }
 initDir();
-$("#ver").textContent="المديرية الجهوية للتجارة-سطيف- "+VERSION;
+$("#ver").textContent="المديرية الجهوية للتجارة-سطيف- "+"01";
 openDB().then(refreshHome);
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
