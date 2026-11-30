@@ -1,4 +1,4 @@
-const V = "prix-v01";
+const V = "prix-v11";
 const CORE = ["./", "index.html", "style.css", "app.js", "manifest.json", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"];
 /* الصور اختيارية: غياب أحدها لا يُفشل التثبيت */
 const IMGS = ["tomato", "onion", "carrot", "apple", "banana", "orange"].map(n => "img/" + n + ".jpg");
