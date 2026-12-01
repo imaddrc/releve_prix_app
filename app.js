@@ -1,8 +1,8 @@
 window.addEventListener("error",e=>{const m=document.getElementById("err");if(m){m.style.display="block";m.textContent="⚠️ خطأ: "+e.message+" ("+String(e.filename||"").split("/").pop()+":"+e.lineno+")"}});
-const VERSION=16;
+const VERSION=17;
 const TYPES=[["سوق تجزئة","🛒"],["سوق جملة","🏬"],["سوبرماركت","🏪"],["محل تجاري","🏠"]];
 /* الفئات بترتيبها الافتراضي (يمكن للعون تغيير الترتيب من زر «تعديل الترتيب») */
-const CATS=[["الحبوب ومشتقاتها","🌾"],["البقوليات الجافة","🫘"],["المواد الغذائية الأساسية والتحويلية","🛒"],["الحليب ومنتجاته وتغذية الأطفال","🫘"],["المكسرات والفواكه المجففة والتمور","🥜"],["الخضر","🥕"],["الفواكه","🍎"],["اللحوم والمنتجات الحيوانية والسمكية","🥩"],["المياه والمشروبات","💧"]];
+const CATS=[["الحبوب ومشتقاتها","🌾"],["البقوليات الجافة","🫘"],["المواد الغذائية الأساسية والتحويلية","🛒"],["الحليب ومنتجاته وتغذية الأطفال","🥛"],["المكسرات والفواكه المجففة والتمور","🥜"],["الخضر","🥕"],["الفواكه","🍎"],["اللحوم والمنتجات الحيوانية والسمكية","🥩"],["المياه والمشروبات","💧"]];
 /* المنتجات: [الفئة، الاسم، الوحدة] — الوحدات قابلة للتعديل هنا */
 const DEFAULT_PRODUCTS=[
 ["الحبوب ومشتقاتها","سميد ممتاز","25 كلغ"],["الحبوب ومشتقاتها","سميد عادي","25 كلغ"],["الحبوب ومشتقاتها","فرينة","1 كلغ"],
@@ -31,9 +31,9 @@ const AV=[["كثرة","بكثرة"],["متوسط","متوسط"],["قليل","ب�
 const TARGET=5,MAXP=20; /* العدّاد من 20 (الحد الأقصى لكل منتج في البلدية خلال اليوم) — يصبح أخضر ابتداءً من TARGET=5 */
 /* صور المنتجات: [رمز تعبيري, اسم ملف الصورة في مجلد img أو ""] — إن غاب الملف يظهر الرمز */
 const PICS={"الطماطم":["🍅","tomato"],"البصل":["🧅","onion"],"الجزر":["🥕","carrot"],"التفاح المحلي":["🍎","apple"],"الموز":["🍌","banana"],"البرتقال":["🍊","orange"],
-"البطاطا":["🥔",""],"الخيار":["🥒",""],"الخس":["🥬",""],"الثوم":["🧄",""],"الثوم الأخضر":["🧄",""],"الفلفل الحار":["🌶️",""],"الفلفل الحلو":["🫑",""],"القرعة":["🫘",""],"الفاصولياء الخضراء":["🫛",""],"البصل الأخضر":["🌱",""],
+"البطاطا":["🥔",""],"الخيار":["🥒",""],"الخس":["🥬",""],"الثوم":["🧄",""],"الثوم الأخضر":["🧄",""],"الفلفل الحار":["🌶️",""],"الفلفل الحلو":["🫑",""],"القرعة":["🎃",""],"الفاصولياء الخضراء":["🫛",""],"البصل الأخضر":["🌱",""],
 "المشمش":["🍑",""],"الخوخ":["🍑",""],"الفراولة":["🍓",""],"العنب":["🍇",""],"البطيخ الأحمر (الدلاع)":["🍉",""],"البطيخ الأصفر":["🍈",""],
-"أرز":["🍚",""],"عجائن غذائية":["🍝",""],"شاي":["🍵",""],"قهوة (بن)":["☕",""],"مسحوق حليب الكبار":["🥛",""],"مسحوق حليب الأطفال":["🫘",""],"فرينة الأطفال":["🫘",""],
+"أرز":["🍚",""],"عجائن غذائية":["🍝",""],"شاي":["🍵",""],"قهوة (بن)":["☕",""],"مسحوق حليب الكبار":["🥛",""],"مسحوق حليب الأطفال":["🥛",""],"فرينة الأطفال":["🥛",""],
 "اللوز":["🥜",""],"البيض":["🥚",""],"السردين":["🐟",""],"التونة الكاملة":["🐟",""],"التونة المفتتة":["🐟",""],"اللحوم البيضاء (الدجاج)":["🍗",""],
 "لحم البقر المحلي":["🥩",""],"لحم البقر المعبأ بتفريغ الهواء":["🥩",""],"لحم البقر الطازج (ذبيحة)":["🥩",""],"لحم الخروف المحلي":["🥩",""],"لحم الخروف المعبأ بتفريغ الهواء":["🥩",""],"لحم الخروف الطازج (ذبيحة)":["🥩",""],
 "المياه المعدنية / مياه المنبع":["💧",""],"فاصولياء جافة":["🫘",""],"زيت غذائي مصفى":["🫒",""]};
@@ -324,7 +324,9 @@ async function showExport(){
  const ds=[...new Set(a.map(r=>r.dir||"").filter(Boolean))];
  $("#edir").innerHTML='<option value="">كل المديريات</option>'+ds.map(x=>`<option>${x}</option>`).join("");
  $("#edir").value=ds.includes(S.dir)?S.dir:"";
- go("exp");
+ $("#mailHelp").style.display="none";prep=null;
+ $("#edate").onchange=$("#edir").onchange=()=>{prep=null;$("#mailHelp").style.display="none";prepShare()};
+ go("exp");prepShare();
 }
 async function selRows(){const d=$("#edate").value;const a=await getAll();
  return a.filter(r=>(!d||r.date===d)&&(!$("#edir").value||(r.dir||"")===$("#edir").value)).sort((x,y)=>(x.date+x.commune+x.point+x.cat).localeCompare(y.date+y.commune+y.point+y.cat))}
@@ -381,10 +383,29 @@ async function makeFile(kind){const rows=await selRows();
 }
 function download(f){const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 async function doExport(k){const f=await makeFile(k);if(f){download(f);toast("تم إنشاء الملف")}}
+/* الملف والنص يُجهَّزان مسبقاً حتى تُستدعى المشاركة مباشرة عند الضغط (المتصفح يرفضها إن تأخرت) */
+let prep=null;
+const prepKey=()=>$("#edate").value+"|"+$("#edir").value;
+async function prepShare(){
+ const key=prepKey();
+ const f=await makeFile("xlsx");
+ prep=f?{key,f,text:await summary()}:null;
+}
+async function ensurePrep(){if(!prep||prep.key!==prepKey())await prepShare();return prep}
+async function doShare(data,note){
+ const f=data.files[0];
+ if(navigator.share&&navigator.canShare&&navigator.canShare({files:[f]})){
+  try{await navigator.share(data);return true}catch(e){
+   if(e.name==="AbortError")return true;
+   try{await navigator.share({files:[f],title:data.title});return true}catch(e2){if(e2.name==="AbortError")return true;note.err=e2.name}
+  }
+ }
+ return false;
+}
 async function shareFile(){
- const f=await makeFile("xlsx");if(!f)return;
- try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"رصد الأسعار"});return}}catch(e){if(e.name==="AbortError")return}
- download(f);toast("المشاركة غير مدعومة هنا — تم تنزيل الملف");
+ const p=await ensurePrep();if(!p){toast("لا توجد بيانات");return}
+ if(await doShare({files:[p.f],title:"رصد الأسعار"},{}))return;
+ download(p.f);toast("المشاركة غير مدعومة هنا — تم تنزيل الملف");
 }
 const RISE_MIN=0; /* نسبة الارتفاع الدنيا لوسم 🟡 (0 = أي ارتفاع) */
 async function summary(only){
@@ -422,14 +443,19 @@ async function summary(only){
  return t;
 }
 async function shareWA(){window.open("https://wa.me/?text="+encodeURIComponent(await summary(true)),"_blank")}
-/* البريد: الملف المرفق لا يمكن إرفاقه عبر رابط mailto، لذا نستعمل قائمة المشاركة بالملف (Gmail وغيره) */
+/* البريد: لا يمكن إرفاق ملف عبر رابط mailto، لذا نستعمل قائمة المشاركة بالملف. إن لم تتوفر ننزّل الملف ثم يفتح العون البريد بنفسه */
 async function shareMail(){
- const f=await makeFile("xlsx");if(!f)return;
- const subject="رصد الأسعار — "+($("#edate").value||"كل البيانات");
- try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:subject,text:await summary()});return}}catch(e){if(e.name==="AbortError")return}
- download(f);
- location.href="mailto:?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent("مرفق: "+f.name+"\n(أرفق الملف الذي تم تنزيله في هاتفك — مجلد التنزيلات)");
- toast("تم تنزيل الملف — أرفقه في رسالة البريد");
+ const p=await ensurePrep();if(!p){toast("لا توجد بيانات");return}
+ const subject="رصد الأسعار — "+($("#edate").value||"كل البيانات"),note={};
+ if(await doShare({files:[p.f],title:subject,text:p.text},note))return;
+ download(p.f);
+ $("#mailHelp").style.display="block";
+ $("#mailHelp").innerHTML=`📥 تم تنزيل الملف <b>${esc(p.f.name)}</b> في هاتفك${note.err?` (تعذّرت المشاركة المباشرة: ${esc(note.err)})`:""}.<br>اضغط الزر أدناه لفتح البريد، ثم اضغط 📎 وأرفق الملف من «التنزيلات».<button class="btn" onclick="openMail()">✉️ فتح البريد</button>`;
+ $("#mailHelp").scrollIntoView({block:"center"});
+}
+function openMail(){
+ const f=prep&&prep.f;
+ location.href="mailto:?subject="+encodeURIComponent("رصد الأسعار — "+($("#edate").value||"كل البيانات"))+"&body="+encodeURIComponent("مرفق: "+(f?f.name:"")+" (من مجلد التنزيلات)");
 }
 async function wipe(){
  const d=$("#edate").value;
@@ -488,6 +514,6 @@ function initDir(){
  gateHome();
 }
 initDir();
-$("#ver").textContent="المديرية الجهوية للتجارة-سطيف- "+"01";
+$("#ver").textContent="المديرية الجهوية للتجارة-سطيف "+"01";
 openDB().then(refreshHome);
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
