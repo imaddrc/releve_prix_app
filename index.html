@@ -70,10 +70,11 @@
    <label for="mname">اسم المنتج بالعربية</label><input type="text" id="mname" autocomplete="off">
    <label for="mfr">اسم المنتج بالفرنسية (Nom en français)</label><input type="text" id="mfr" dir="ltr" autocomplete="off" style="text-align:left">
    <label for="munit">الوحدة (مثال: 1 كلغ، 5 لتر، علبة)</label><input type="text" id="munit" autocomplete="off">
+   <label for="mdef">السعر الافتراضي (دج) — اختياري، للمواد ذات السعر الثابت</label><input type="number" id="mdef" inputmode="decimal" min="0" step="any" placeholder="يُكتب مسبقاً عند الدخول لرصد جديد">
    <button class="btn" id="mok" onclick="saveProduct()">➕ إضافة المنتج</button>
    <button class="btn alt" id="mcancel" style="display:none" onclick="cancelEdit()">إلغاء التعديل</button>
   </div>
-  <p class="muted" style="margin-top:14px">القائمة تُحفظ في هذا الهاتف فقط. حذف منتج أو تعديل اسمه لا يغيّر الأسعار المسجَّلة سابقاً.</p>
+  <p class="muted" style="margin-top:14px">القائمة تُحفظ في هذا الهاتف فقط. أزرار الصف: ▲▼ ترتيب المنتج داخل الفئة، 🚫 «غير متوفر موسمياً» (يُنزَل المنتج إلى آخر الفئة ويظهر «غير متوفر» مسبقاً في الرصد؛ ✅ لإعادته)، ✎ تعديل، 🗑 حذف. حذف منتج أو تعديل اسمه لا يغيّر الأسعار المسجَّلة سابقاً.</p>
   <button class="btn alt" style="color:var(--rd);border-color:var(--rd)" onclick="resetProducts()">↺ استعادة القائمة الافتراضية</button>
 </section>
 

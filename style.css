@@ -78,3 +78,8 @@ tr.gr td{background:var(--gl);font-weight:700;color:var(--g)}
 .bulk{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0;padding:8px 10px;background:#fff;border:1.5px solid var(--bd);border-radius:12px;font-size:14px}
 .bulk b{width:100%}
 .bulk button{flex:1;min-width:92px;border:1.5px solid var(--g);background:#fff;color:var(--g);border-radius:10px;padding:9px 4px;font-size:13px;font-family:inherit;font-weight:700}
+
+.mv.sm{width:36px;height:38px;font-size:15px;padding:0}
+.ordrow.off{opacity:.6}.ordrow.off .on{text-decoration:none}
+.offtag{display:block;color:var(--rd);font-size:12px;font-weight:700;margin-top:2px}
+.prod.off{opacity:.65}

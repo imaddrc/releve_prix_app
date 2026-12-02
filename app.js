@@ -1,5 +1,5 @@
 window.addEventListener("error",e=>{const m=document.getElementById("err");if(m){m.style.display="block";m.textContent="⚠️ خطأ: "+e.message+" ("+String(e.filename||"").split("/").pop()+":"+e.lineno+")"}});
-const VERSION=18;
+const VERSION=19;
 const TYPES=[["سوق تجزئة","🛒"],["سوق جملة","🏬"],["سوبرماركت","🏪"],["محل تجاري","🏠"]];
 /* الفئات بترتيبها الافتراضي (يمكن للعون تغيير الترتيب من زر «تعديل الترتيب») */
 const CATS=[["الحبوب ومشتقاتها","🌾","Céréales et dérivés"],["البقوليات الجافة","🫘","Légumes secs"],["المواد الغذائية الأساسية والتحويلية","🛒","Produits alimentaires de base et transformés"],["الحليب ومنتجاته وتغذية الأطفال","🥛","Lait, produits laitiers et alimentation infantile"],["المكسرات والفواكه المجففة والتمور","🥜","Fruits à coque, fruits secs et dattes"],["الخضر","🥕","Légumes"],["الفواكه","🍎","Fruits"],["اللحوم والمنتجات الحيوانية والسمكية","🥩","Viandes, produits animaux et poissons"],["المياه والمشروبات","💧","Eaux et boissons"]];
@@ -73,7 +73,7 @@ const TARGET=5,MAXP=20; /* العدّاد من 20 (الحد الأقصى لكل 
 /* صور المنتجات: [رمز تعبيري, اسم ملف الصورة في مجلد img أو ""] — إن غاب الملف يظهر الرمز */
 const PICS={"الطماطم الطازجة":["🍅","tomato"],"البصل الجاف":["🧅","onion"],"الجزر":["🥕","carrot"],"التفاح المحلي":["🍎","apple"],"الموز":["🍌","banana"],"البرتقال":["🍊","orange"],
 "البطاطا":["🥔",""],"الخيار":["🥒",""],"الكوسة":["🥒",""],"الخس":["🥬",""],"الثوم الجاف":["🧄",""],"الثوم الأخضر":["🧄",""],"الفلفل الحار":["🌶️",""],"الفلفل الحلو":["🫑",""],"الفاصولياء الخضراء":["🫛",""],"البصل الأخضر":["🌱",""],
-"المشمش":["🍑",""],"الخوخ":["🍑",""],"الفراولة":["🍓",""],"العنب":["🍇",""],"البطيخ الأحمر":["🍉",""],"الشمام":["🍈",""],
+"المشمش":["🍑",""],"الخوخ":["🍑",""],"الفراولة":["🍓",""],"العنب":["🍇",""],"البطيخ الأحمر":["🍉",""],"البطيخ الاصفر":["🍈",""],
 "الأرز":["🍚",""],"المعكرونة":["🍝",""],"الشاي":["🍵",""],"القهوة":["☕",""],"الحليب المجفف للبالغين":["🥛",""],"الحليب المجفف للأطفال":["🥛",""],"دقيق الأطفال":["🥛",""],
 "اللوز":["🥜",""],"البيض":["🥚",""],"سمك السردين":["🐟",""],"اللحوم البيضاء المحلية (الدجاج)":["🍗",""],"لحوم الأبقار المحلية":["🥩",""],"لحوم الأغنام المحلية":["🥩",""],
 "المياه المعدنية":["💧",""],"الفاصولياء الجافة":["🫘",""],"الزيوت الغذائية":["🫒",""]};
@@ -218,6 +218,12 @@ async function openCat(cat,fresh){
   const pv=prevList(p.name);
   if(!fresh&&rs.length){
    cur[p.name]=[...rs.map((r,i)=>({avail:r.avail,price:r.price>0?String(r.price):"",size:r.size||"",fixed:!!r.fixed,ref:pv[i]||null})),blank()];
+  }else if(p.off){
+   /* منتج غير متوفر موسمياً: يظهر «غير متوفر» مسبقاً */
+   cur[p.name]=[{avail:"غير متوفر",price:"",size:"",fixed:false,ref:null}];
+  }else if(!fresh&&p.def>0){
+   /* سعر افتراضي معرَّف في «تحيين المنتجات»: يُكتب مسبقاً وخانة «ثابت» مفعّلة */
+   cur[p.name]=[fromPrev({price:p.def,avail:"متوسط",def:true,date:""}),blank()];
   }else{
    /* لا تسجيلات اليوم: تُعبَّأ أسعار الرصد السابق وخانة «ثابت» مفعّلة افتراضياً */
    const rest=pv.slice(rs.length);
@@ -237,12 +243,12 @@ function findInput(n,i){
 function renderProds(){
  $("#plist").innerHTML=PRODUCTS.filter(p=>p.cat===S.cat).map(p=>{
   const es=cur[p.name];
-  return `<div class="prod" data-n="${esc(p.name)}"${bgStyle(p.name)}>
-  <div class="top"><div>${pic(p.name)}<span class="nm">${esc(p.name)}</span> <span class="un">— ${esc(p.unit)}</span>${p.fr?`<small class="fr">${esc(p.fr)}</small>`:""}</div><span class="badge"></span></div>
+  return `<div class="prod${p.off?" off":""}" data-n="${esc(p.name)}"${bgStyle(p.name)}>
+  <div class="top"><div>${pic(p.name)}<span class="nm">${esc(p.name)}</span> <span class="un">— ${esc(p.unit)}</span>${p.fr?`<small class="fr">${esc(p.fr)}</small>`:""}${p.off?`<small class="offtag">🚫 غير متوفر موسمياً</small>`:""}</div><span class="badge"></span></div>
   ${es.map((c,i)=>`<div class="ent" data-i="${i}">
    ${es.length>1?`<div class="muted" style="margin-top:6px">السعر ${i+1}</div>`:""}
    <div class="chips">${AV.map(([v,l])=>`<button class="chip ${c.avail===v?"sel":""}" data-v="${v}">${l}</button>`).join("")}</div>
-   <label class="fx"><input type="checkbox" class="fxc" ${c.fixed?"checked":""}> 🔒 ثابت — لا يُعاد إدخاله${c.ref?` <small>(رصد ${c.ref.date}: ${c.ref.avail==="غير متوفر"?"غير متوفر":`<bdi dir="ltr">${c.ref.price}</bdi> دج`})</small>`:""}</label>
+   <label class="fx"><input type="checkbox" class="fxc" ${c.fixed?"checked":""}> 🔒 ثابت — لا يُعاد إدخاله${c.ref?(c.ref.def?` <small>(السعر الافتراضي: <bdi dir="ltr">${c.ref.price}</bdi> دج)</small>`:` <small>(رصد ${c.ref.date}: ${c.ref.avail==="غير متوفر"?"غير متوفر":`<bdi dir="ltr">${c.ref.price}</bdi> دج`})</small>`):""}</label>
    <div class="price"><input type="number" inputmode="decimal" min="0" step="any" placeholder="${c.ref&&!c.fixed?esc("كان: "+c.ref.price):"السعر"}" value="${esc(c.price)}" ${c.avail==="غير متوفر"?"disabled":""}${c.fixed?" readonly":""}><span>دج</span>${es.length>1?`<button class="rm">✕</button>`:""}</div>
   </div>`).join("")}
   <button class="addp">＋ سعر آخر لنفس المنتج (محل آخر في السوق)</button>
@@ -546,21 +552,41 @@ function showManage(){
 function renderManage(){
  const c=$("#mcat").value;
  const l=PRODUCTS.map((p,i)=>[p,i]).filter(([p])=>p.cat===c);
- $("#mlist").innerHTML=l.length?l.map(([p,i])=>`<div class="ordrow${i===mEdit?" editing":""}"><span class="on">${esc(p.name)} <small class="muted">— ${esc(p.unit)}</small><small class="fr">${esc(p.fr||"")}</small></span><button class="mv" onclick="editProd(${i})">✎</button><button class="mv" style="color:var(--rd)" onclick="delProd(${i})">🗑</button></div>`).join(""):'<p class="muted">لا توجد منتجات في هذه الفئة</p>';
+ $("#mlist").innerHTML=l.length?l.map(([p,i],k)=>`<div class="ordrow${i===mEdit?" editing":""}${p.off?" off":""}"><span class="on">${esc(p.name)} <small class="muted">— ${esc(p.unit)}${p.def>0?` — <bdi dir="ltr">${p.def}</bdi> دج`:""}</small><small class="fr">${esc(p.fr||"")}</small>${p.off?'<small class="offtag">🚫 غير متوفر موسمياً</small>':""}</span><button class="mv sm" ${k===0?"disabled":""} onclick="moveProd(${i},-1)">▲</button><button class="mv sm" ${k===l.length-1?"disabled":""} onclick="moveProd(${i},1)">▼</button><button class="mv sm" title="غير متوفر موسمياً" onclick="toggleOff(${i})">${p.off?"✅":"🚫"}</button><button class="mv sm" onclick="editProd(${i})">✎</button><button class="mv sm" style="color:var(--rd)" onclick="delProd(${i})">🗑</button></div>`).join(""):'<p class="muted">لا توجد منتجات في هذه الفئة</p>';
  const e=mEdit>=0?PRODUCTS[mEdit]:null;
- $("#mname").value=e?e.name:"";$("#mfr").value=e?(e.fr||""):"";$("#munit").value=e?e.unit:"";
+ $("#mname").value=e?e.name:"";$("#mfr").value=e?(e.fr||""):"";$("#munit").value=e?e.unit:"";$("#mdef").value=e&&e.def>0?e.def:"";
  $("#mok").textContent=e?"💾 حفظ التعديل":"➕ إضافة المنتج";
  $("#mcancel").style.display=e?"":"none";
  $("#mform").querySelector("h2").textContent=e?"تعديل المنتج":"إضافة منتج جديد";
 }
+/* ترتيب المنتجات داخل الفئة + «غير متوفر موسمياً» (يُنزَل المنتج إلى آخر الفئة) */
+function catIdxs(cat){return PRODUCTS.map((p,i)=>p.cat===cat?i:-1).filter(i=>i>=0)}
+function moveProd(i,d){
+ const ix=catIdxs(PRODUCTS[i].cat),k=ix.indexOf(i),j=ix[k+d];if(j===undefined)return;
+ [PRODUCTS[i],PRODUCTS[j]]=[PRODUCTS[j],PRODUCTS[i]];if(mEdit===i)mEdit=j;else if(mEdit===j)mEdit=i;
+ persistProducts();renderManage();
+}
+function toggleOff(i){
+ const p=PRODUCTS[i];p.off=!p.off;if(!p.off)delete p.off;
+ PRODUCTS.splice(i,1);
+ const cat=p.cat,ix=catIdxs(cat);
+ let pos;
+ if(p.off){pos=ix.length?ix[ix.length-1]+1:PRODUCTS.length}            /* إلى آخر الفئة */
+ else{const f=ix.find(x=>PRODUCTS[x].off);pos=f===undefined?(ix.length?ix[ix.length-1]+1:PRODUCTS.length):f} /* قبل أول منتج غير متوفر */
+ PRODUCTS.splice(pos,0,p);
+ mEdit=-1;persistProducts();renderManage();
+ toast(p.off?"نُقل المنتج إلى الأسفل: غير متوفر موسمياً":"أُعيد المنتج: متوفر");
+}
 function editProd(i){mEdit=i;renderManage();$("#mname").focus()}
 function cancelEdit(){mEdit=-1;renderManage()}
 function saveProduct(){
+ const defv=parseFloat($("#mdef").value),def=defv>0?defv:0;
  const name=$("#mname").value.trim(),fr=$("#mfr").value.trim(),unit=$("#munit").value.trim()||"1 كلغ",cat=$("#mcat").value;
  if(!name){toast("اكتب اسم المنتج بالعربية");return}
  if(!fr){toast("اكتب اسم المنتج بالفرنسية");return}
  if(PRODUCTS.some((p,i)=>i!==mEdit&&p.cat===cat&&p.name===name)){toast("هذا المنتج موجود في الفئة");return}
- if(mEdit>=0){PRODUCTS[mEdit].name=name;PRODUCTS[mEdit].fr=fr;PRODUCTS[mEdit].unit=unit}else PRODUCTS.push({cat,name,fr,unit});
+ if(mEdit>=0){const p=PRODUCTS[mEdit];p.name=name;p.fr=fr;p.unit=unit;if(def)p.def=def;else delete p.def}
+ else PRODUCTS.push(def?{cat,name,fr,unit,def}:{cat,name,fr,unit});
  persistProducts();mEdit=-1;renderManage();toast("تم الحفظ");
 }
 function persistProducts(){try{localStorage.setItem("prods2",JSON.stringify(PRODUCTS))}catch(e){toast("تعذّر حفظ القائمة في هذا المتصفح")}}
