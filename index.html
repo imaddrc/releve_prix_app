@@ -34,8 +34,6 @@
   <input type="text" id="commune" placeholder="اكتب اسم البلدية" autocomplete="off">
   <label>نوع نقطة البيع</label>
   <div class="grid" id="types"></div>
-  <label for="point">اسم نقطة البيع أو رقمها</label>
-  <input type="text" id="point" placeholder="مثال: محل 01" autocomplete="off">
   <label>الموقع الجغرافي GPS (اختياري)</label>
   <button class="btn alt" id="locBtn" style="margin-top:0" onclick="getLoc()">📍 تحديد موقعي الحالي</button>
   <div class="muted" id="locInfo" style="margin-top:6px"></div>
@@ -48,13 +46,17 @@
   <div class="grid" id="cats"></div>
   <button class="btn alt" id="ordBtn" onclick="toggleOrder()">↕ تعديل ترتيب الفئات</button>
   <button class="btn alt" id="ordReset" style="display:none" onclick="resetOrder()">↺ استعادة الترتيب الافتراضي</button>
-  <button class="btn alt" onclick="startNewPointSameCommune()">نقطة بيع جديدة (نفس البلدية)</button>
+  <button class="btn alt" onclick="startNewPointSameCommune()">نوع نقطة بيع آخر (نفس البلدية)</button>
   <button class="btn alt" onclick="go('home')">إنهاء</button>
 </section>
 
 <section id="s-prods" class="screen">
   <div class="ctx" id="ctx2"></div>
-  <p class="muted">الخضر والفواكه: اختر النوعية (كبيرة / متوسطة / صغيرة) وأدخل السعر. بقية الفئات: أدخل السعر أول مرة ثم فعّل خانة «🔒 السعر ثابت»، فيظهر السعر مكتوباً في الزيارة القادمة؛ لتغييره أزل التفعيل وأدخل السعر الجديد. المنتج غير الموجود اضغط عليه «غير متوفر». زر «إضافة أسعار» يحفظ ما أدخلته ويفتح نموذجاً لنقطة بيع أخرى في نفس السوق.</p>
+  <p class="muted">أدخل السعر واختر درجة التوفر. لكل مادة خانة «🔒 ثابت»: فعّلها بعد إدخال السعر (أو بعد اختيار «غير متوفر») فيظهر في الزيارة القادمة مكتوباً ولا يُعاد إدخاله؛ وإن تغيّر السعر أزل التفعيل وأدخل الجديد. أزرار «تعديل كل مواد الفئة» تُطبّق على كل المواد دفعة واحدة (مفيدة عند نهاية موسم الخضر والفواكه). زر «إضافة أسعار» يحفظ ما أدخلته ويفتح نموذجاً لمحل آخر في نفس السوق.</p>
+  <div class="bulk"><b>تعديل كل مواد الفئة:</b>
+    <button onclick="bulk('lock')">🔒 تثبيت الكل</button>
+    <button onclick="bulk('unlock')">🔓 إلغاء تثبيت الكل</button>
+    <button onclick="bulk('na')">🚫 الكل غير متوفر</button></div>
   <div id="plist"></div>
   <div class="bar"><button class="btn" onclick="saveCat()">💾 حفظ هذه الفئة</button><button class="btn alt" onclick="saveCat(true)">➕ إضافة أسعار</button></div>
 </section>
@@ -65,7 +67,8 @@
   <div id="mlist"></div>
   <div id="mform">
    <h2>إضافة منتج جديد</h2>
-   <label for="mname">اسم المنتج</label><input type="text" id="mname" autocomplete="off">
+   <label for="mname">اسم المنتج بالعربية</label><input type="text" id="mname" autocomplete="off">
+   <label for="mfr">اسم المنتج بالفرنسية (Nom en français)</label><input type="text" id="mfr" dir="ltr" autocomplete="off" style="text-align:left">
    <label for="munit">الوحدة (مثال: 1 كلغ، 5 لتر، علبة)</label><input type="text" id="munit" autocomplete="off">
    <button class="btn" id="mok" onclick="saveProduct()">➕ إضافة المنتج</button>
    <button class="btn alt" id="mcancel" style="display:none" onclick="cancelEdit()">إلغاء التعديل</button>
