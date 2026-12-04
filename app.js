@@ -80,7 +80,7 @@ const pic=n=>{const p=PICS[n];if(!p)return"";
 const bgStyle=n=>PICS[n]&&PICS[n][1]?` style="--bg:url(img/${PICS[n][1]}.jpg)"`:"";
 const $=s=>document.querySelector(s);
 const DIRS=["سطيف","بجاية","جيجل","ميلة","مسيلة","برج بوعريريج","بوسعادة"];
-const S={dir:"",commune:"",type:"",point:"" /* لم يعد يُدخل: نقطة البيع تُحدَّد بالبلدية والنوع فقط */,cat:"",lat:null,lng:null,acc:null};
+const S={dir:"",commune:"",type:"",point:"",cat:"",lat:null,lng:null,acc:null};
 let cur={}, allCache=[], stack=["home"];
 
 /* ---------- IndexedDB ---------- */
@@ -197,15 +197,13 @@ async function renderCats(){
 
 /* ---------- products ---------- */
 const samePt=r=>r.date===today()&&(r.dir||S.dir)===S.dir&&r.commune===S.commune&&r.type===S.type&&r.point===S.point;
-/* آخر رصد سابق لنفس المنتج في نفس نقطة البيع (نفس البلدية والنوع والاسم) — مرجع «السعر ثابت» */
-/* القيم الثابتة: التسجيلات السابقة التي فُعّلت فيها خانة «ثابت» (سعر أو «غير متوفر») */
 function prevList(name){
  const t=today();
  const base=allCache.filter(r=>(r.dir||S.dir)===S.dir&&r.commune===S.commune&&r.product===name&&r.date<t&&r.fixed&&(r.price>0||r.avail==="غير متوفر"));
  const pick=a=>{const d=a.reduce((m,r)=>r.date>m?r.date:m,"");return a.filter(r=>r.date===d).sort((x,y)=>(x.seq||0)-(y.seq||0)).map(r=>({price:r.price,date:r.date,avail:r.avail}))};
  const same=base.filter(r=>r.type===S.type);
  if(same.length)return pick(same);
- return base.length?pick(base).slice(0,1):[]; /* نفس البلدية، نوع نقطة بيع آخر: قيمة واحدة */
+ return base.length?pick(base).slice(0,1):[]; 
 }
 const blank=ref=>({avail:"",price:"",size:"",fixed:false,ref:ref||null});
 const fromPrev=ref=>({avail:ref.avail,price:ref.price>0?String(ref.price):"",size:"",fixed:true,ref});
@@ -457,7 +455,7 @@ async function makeFile(kind){const rows=await selRows();
 }
 function download(f){const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 async function doExport(k){const f=await makeFile(k);if(f){download(f);toast("تم إنشاء الملف")}}
-/* الملف والنص يُجهَّزان مسبقاً حتى تُستدعى المشاركة مباشرة عند الضغط (المتصفح يرفضها إن تأخرت) */
+
 let prep=null;
 const prepKey=()=>$("#edate").value+"|"+$("#edir").value;
 async function prepShare(){
