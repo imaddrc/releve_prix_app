@@ -83,3 +83,9 @@ tr.gr td{background:var(--gl);font-weight:700;color:var(--g)}
 .ordrow.off{opacity:.6}.ordrow.off .on{text-decoration:none}
 .offtag{display:block;color:var(--rd);font-size:12px;font-weight:700;margin-top:2px}
 .prod.off{opacity:.65}
+
+.comchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
+.cchip{display:inline-flex;align-items:center;background:#fff;border:1.5px solid var(--bd);border-radius:20px;overflow:hidden}
+.cchip.sel{border-color:var(--g);background:var(--gl)}
+.cchip .cn{border:0;background:transparent;font:inherit;font-weight:700;padding:8px 12px;color:var(--g)}
+.cchip .cx{border:0;background:transparent;color:var(--mu);padding:8px 10px 8px 4px;font-size:13px}

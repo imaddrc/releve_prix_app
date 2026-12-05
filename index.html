@@ -31,7 +31,13 @@
 
 <section id="s-setup" class="screen">
   <label for="commune">البلدية (إجباري)</label>
-  <input type="text" id="commune" placeholder="اكتب اسم البلدية" autocomplete="off">
+  <div id="comChips" class="comchips"></div>
+  <input type="text" id="commune" placeholder="اختر من القائمة أو اكتب بلدية جديدة" autocomplete="off">
+  <div id="baseBox" style="display:none">
+   <label for="baseSel">📅 تحميل أسعار رصد سابق لهذه البلدية (اختياري)</label>
+   <select id="baseSel"></select>
+   <p class="muted">تظهر أسعار ذلك التاريخ مكتوبة مسبقاً؛ غيّر فقط الأسعار التي تغيّرت. تُحفظ بتاريخ اليوم وتبقى القائمة القديمة كما هي.</p>
+  </div>
   <label>نوع نقطة البيع</label>
   <div class="grid" id="types"></div>
   <label>الموقع الجغرافي GPS (اختياري)</label>
@@ -67,6 +73,7 @@
   <div id="mlist"></div>
   <div id="mform">
    <h2>إضافة منتج جديد</h2>
+   <div id="mmoveBox" style="display:none"><label for="mmove">الفئة (يمكن نقل المنتج إلى فئة أخرى)</label><select id="mmove"></select></div>
    <label for="mname">اسم المنتج بالعربية</label><input type="text" id="mname" autocomplete="off">
    <label for="mfr">اسم المنتج بالفرنسية (Nom en français)</label><input type="text" id="mfr" dir="ltr" autocomplete="off" style="text-align:left">
    <label for="munit">الوحدة (مثال: 1 كلغ، 5 لتر، علبة)</label><input type="text" id="munit" autocomplete="off">
