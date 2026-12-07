@@ -89,3 +89,5 @@ tr.gr td{background:var(--gl);font-weight:700;color:var(--g)}
 .cchip.sel{border-color:var(--g);background:var(--gl)}
 .cchip .cn{border:0;background:transparent;font:inherit;font-weight:700;padding:8px 12px;color:var(--g)}
 .cchip .cx{border:0;background:transparent;color:var(--mu);padding:8px 10px 8px 4px;font-size:13px}
+
+.ordrow.hid{background:#f1f1f1;border-style:dashed}.ordrow.hid .on{opacity:.55}.hidtag{color:#555}

@@ -66,7 +66,7 @@ const DEFAULT_PRODUCTS=[
 ["المياه والمشروبات","المياه المعدنية","Eau minerale","1.5 لتر"]
 ].map(([cat,name,fr,unit])=>({cat,name,fr,unit}));
 /* قائمة المنتجات القابلة للتحيين (تُحفظ في الهاتف عند الإضافة أو الحذف أو التعديل) */
-
+/* تصحيحات على القوائم المحفوظة سابقاً في الهاتف: إعادة التسمية ونقل الفئات، مع إبقاء ترتيب الفئات */
 function fixList(l){
  const ci=n=>{const i=CATS.findIndex(c=>c[0]===n);return i<0?99:i};
  l.forEach(p=>{
@@ -78,6 +78,7 @@ function fixList(l){
 }
 function loadProducts(){try{const j=JSON.parse(localStorage.getItem("prods2")||"null");if(Array.isArray(j)&&j.length&&j.every(p=>p&&p.cat&&p.name))return fixList(j)}catch(e){}return fixList(DEFAULT_PRODUCTS.map(p=>({...p})))}
 let PRODUCTS=loadProducts();
+const ACT=()=>PRODUCTS.filter(p=>!p.hid);
 const AV=[["كثرة","بكثرة"],["متوسط","متوسط"],["قليل","بقليل"],["غير متوفر","غير متوفر"]];
 const TARGET=5,MAXP=20; /* العدّاد من 20 (الحد الأقصى لكل منتج في البلدية خلال اليوم) — يصبح أخضر ابتداءً من TARGET=5 */
 /* صور المنتجات: [رمز تعبيري, اسم ملف الصورة في مجلد img أو ""] — إن غاب الملف يظهر الرمز */
@@ -102,7 +103,9 @@ function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open("prix-db
  r.onsuccess=()=>{db=r.result;res()};r.onerror=()=>rej(r.error)})}
 const st=m=>db.transaction("records",m).objectStore("records");
 const rp=r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
-const getAll=()=>rp(st("readonly").getAll());
+const getAllRaw=()=>rp(st("readonly").getAll());
+/* «خارج القائمة»: سجلات المنتجات المخفية لا تظهر في الرصد ولا في الملخصات ولا في التصدير (تبقى محفوظة وتعود عند إلغاء الخاصية) */
+const getAll=async()=>{const a=await getAllRaw();const h=new Set(PRODUCTS.filter(p=>p.hid).map(p=>p.cat+"\u0001"+p.name));return h.size?a.filter(r=>!h.has(r.cat+"\u0001"+r.product)):a};
 const put=o=>rp(st("readwrite").put(o));
 const del=k=>rp(st("readwrite").delete(k));
 
@@ -220,7 +223,7 @@ function catList(){
  return ord.map(n=>CATS.find(c=>c[0]===n));
 }
 function saveOrder(l){try{localStorage.setItem("catOrder",JSON.stringify(l.map(c=>c[0])))}catch(e){}}
-const orderedProducts=()=>catList().flatMap(([c])=>PRODUCTS.filter(p=>p.cat===c));
+const orderedProducts=()=>catList().flatMap(([c])=>ACT().filter(p=>p.cat===c));
 function moveCat(i,d){const l=catList(),j=i+d;if(j<0||j>=l.length)return;[l[i],l[j]]=[l[j],l[i]];saveOrder(l);renderCats()}
 function toggleOrder(){editOrder=!editOrder;renderCats()}
 function resetOrder(){try{localStorage.removeItem("catOrder")}catch(e){}renderCats();toast("تمت استعادة الترتيب الافتراضي")}
@@ -235,7 +238,7 @@ async function renderCats(){
   $("#cats").innerHTML=l.map(([n,i,fr],k)=>`<div class="ordrow"><span class="ic">${i}</span><span class="on">${esc(n)}<small class="fr">${esc(fr||"")}</small></span><button class="mv" ${k===0?"disabled":""} onclick="moveCat(${k},-1)">▲</button><button class="mv" ${k===l.length-1?"disabled":""} onclick="moveCat(${k},1)">▼</button></div>`).join("");
   return;
  }
- $("#cats").innerHTML=l.filter(([n])=>PRODUCTS.some(p=>p.cat===n)).map(([n,i,fr])=>{const c=new Set(a.filter(r=>r.cat===n).map(r=>r.product)).size,t=PRODUCTS.filter(p=>p.cat===n).length;
+ $("#cats").innerHTML=l.filter(([n])=>ACT().some(p=>p.cat===n)).map(([n,i,fr])=>{const c=new Set(a.filter(r=>r.cat===n).map(r=>r.product)).size,t=ACT().filter(p=>p.cat===n).length;
   return `<button class="card" data-v="${esc(n)}"><span class="ic">${i}</span>${esc(n)}<small class="fr">${esc(fr||"")}</small>${c?`<br><small style="color:var(--g)">✔ <bdi dir="ltr">${c} / ${t}</bdi> منتج</small>`:""}</button>`}).join("");
  $("#cats").querySelectorAll(".card").forEach(b=>b.onclick=()=>openCat(b.dataset.v));
 }
@@ -256,7 +259,7 @@ const blank=ref=>({avail:"",price:"",size:"",fixed:false,ref:ref||null});
 const fromPrev=ref=>({avail:ref.avail,price:ref.price>0?String(ref.price):"",size:"",fixed:true,ref});
 async function openCat(cat,fresh){
  S.cat=cat;S.fresh=!!fresh;allCache=await getAll();cur={};
- PRODUCTS.filter(p=>p.cat===cat).forEach(p=>{
+ ACT().filter(p=>p.cat===cat).forEach(p=>{
   const rs=allCache.filter(r=>samePt(r)&&r.product===p.name).sort((a,b)=>(a.seq||0)-(b.seq||0));
   const pv=prevList(p.name);
   if(!fresh&&rs.length){
@@ -289,7 +292,7 @@ function findInput(n,i){
  for(const el of document.querySelectorAll(".prod"))if(el.dataset.n===n){const x=el.querySelectorAll(".ent")[i];return x&&x.querySelector(".price input")}
 }
 function renderProds(){
- $("#plist").innerHTML=PRODUCTS.filter(p=>p.cat===S.cat).map(p=>{
+ $("#plist").innerHTML=ACT().filter(p=>p.cat===S.cat).map(p=>{
   const es=cur[p.name];
   return `<div class="prod${p.off?" off":""}" data-n="${esc(p.name)}"${bgStyle(p.name)}>
   <div class="top"><div>${pic(p.name)}<span class="nm">${esc(p.name)}</span> <span class="un">— ${esc(p.unit)}</span>${p.fr?`<small class="fr">${esc(p.fr)}</small>`:""}${p.off?`<small class="offtag">🚫 غير متوفر موسمياً</small>`:""}</div><span class="badge"></span></div>
@@ -337,7 +340,7 @@ function renderProds(){
 }
 /* تعديل كل مواد الفئة دفعة واحدة (نهاية موسم الخضر والفواكه مثلاً) */
 function bulk(kind){
- const names=PRODUCTS.filter(p=>p.cat===S.cat).map(p=>p.name);
+ const names=ACT().filter(p=>p.cat===S.cat).map(p=>p.name);
  if(kind==="lock"){
   let k=0;names.forEach(n=>cur[n].forEach(c=>{if(c.avail==="غير متوفر"||parseFloat(c.price)>0){if(!c.fixed)k++;c.fixed=true}}));
   toast(k?`تم تثبيت ${k} مادة`:"لا توجد مواد مُدخلة لتثبيتها");
@@ -360,12 +363,12 @@ function badge(el,n){
  el.classList.toggle("has",es.some(x=>x.avail));
 }
 async function saveCat(again){
- for(const p of PRODUCTS.filter(p=>p.cat===S.cat)){
+ for(const p of ACT().filter(p=>p.cat===S.cat)){
   const tot=othersCount(p.name)+cur[p.name].filter(x=>parseFloat(x.price)>0).length;
   if(tot>MAXP){toast(`${p.name}: ${tot} سعراً — الحد الأقصى ${MAXP}. احذف ${tot-MAXP} بزر ✕`);return}
  }
  let n=0;const all=await getAll();
- for(const p of PRODUCTS.filter(p=>p.cat===S.cat)){
+ for(const p of ACT().filter(p=>p.cat===S.cat)){
   let seq=0;
   if(S.fresh){seq=Math.max(-1,...all.filter(r=>samePt(r)&&r.product===p.name).map(r=>r.seq||0))+1}
   else for(const r of all)if(samePt(r)&&r.product===p.name)await del(r.key);
@@ -596,7 +599,7 @@ function openMail(){
 async function wipe(){
  const d=$("#edate").value;
  if(!confirm(d?`حذف كل بيانات ${d} ؟ (تأكد أنك صدّرتها)`:"حذف كل البيانات المحفوظة ؟ (تأكد أنك صدّرتها)"))return;
- const a=await getAll();for(const r of a)if((!d||r.date===d)&&(!$("#edir").value||(r.dir||"")===$("#edir").value))await del(r.key);
+ const a=await getAllRaw();for(const r of a)if((!d||r.date===d)&&(!$("#edir").value||(r.dir||"")===$("#edir").value))await del(r.key);
  toast("تم الحذف");go("home");
 }
 
@@ -610,7 +613,7 @@ function showManage(){
 function renderManage(){
  const c=$("#mcat").value;
  const l=PRODUCTS.map((p,i)=>[p,i]).filter(([p])=>p.cat===c);
- $("#mlist").innerHTML=l.length?l.map(([p,i],k)=>`<div class="ordrow${i===mEdit?" editing":""}${p.off?" off":""}"><span class="on">${esc(p.name)} <small class="muted">— ${esc(p.unit)}${p.def>0?` — <bdi dir="ltr">${p.def}</bdi> دج`:""}</small><small class="fr">${esc(p.fr||"")}</small>${p.off?'<small class="offtag">🚫 غير متوفر موسمياً</small>':""}</span><button class="mv sm" ${k===0?"disabled":""} onclick="moveProd(${i},-1)">▲</button><button class="mv sm" ${k===l.length-1?"disabled":""} onclick="moveProd(${i},1)">▼</button><button class="mv sm" title="غير متوفر موسمياً" onclick="toggleOff(${i})">${p.off?"✅":"🚫"}</button><button class="mv sm" onclick="editProd(${i})">✎</button><button class="mv sm" style="color:var(--rd)" onclick="delProd(${i})">🗑</button></div>`).join(""):'<p class="muted">لا توجد منتجات في هذه الفئة</p>';
+ $("#mlist").innerHTML=l.length?l.map(([p,i],k)=>`<div class="ordrow${i===mEdit?" editing":""}${p.off?" off":""}${p.hid?" hid":""}"><span class="on">${esc(p.name)} <small class="muted">— ${esc(p.unit)}${p.def>0?` — <bdi dir="ltr">${p.def}</bdi> دج`:""}</small><small class="fr">${esc(p.fr||"")}</small>${p.off?'<small class="offtag">🚫 غير متوفر موسمياً</small>':""}${p.hid?'<small class="offtag hidtag">👁‍🗨 خارج القائمة — مخفي من الرصد والتصدير</small>':""}</span><button class="mv sm" ${k===0?"disabled":""} onclick="moveProd(${i},-1)">▲</button><button class="mv sm" ${k===l.length-1?"disabled":""} onclick="moveProd(${i},1)">▼</button><button class="mv sm" title="${p.hid?'إرجاع إلى القائمة':'خارج القائمة (إخفاء)'}" onclick="toggleHid(${i})">${p.hid?"👁":"🙈"}</button><button class="mv sm" title="غير متوفر موسمياً" onclick="toggleOff(${i})">${p.off?"✅":"🚫"}</button><button class="mv sm" onclick="editProd(${i})">✎</button><button class="mv sm" style="color:var(--rd)" onclick="delProd(${i})">🗑</button></div>`).join(""):'<p class="muted">لا توجد منتجات في هذه الفئة</p>';
  const e=mEdit>=0?PRODUCTS[mEdit]:null;
  $("#mmoveBox").style.display=e?"":"none";
  if(e){$("#mmove").innerHTML=CATS.map(([n,i,fr])=>`<option value="${esc(n)}">${esc(n)}</option>`).join("");$("#mmove").value=e.cat}
@@ -636,6 +639,11 @@ function toggleOff(i){
  PRODUCTS.splice(pos,0,p);
  mEdit=-1;persistProducts();renderManage();
  toast(p.off?"نُقل المنتج إلى الأسفل: غير متوفر موسمياً":"أُعيد المنتج: متوفر");
+}
+function toggleHid(i){
+ const p=PRODUCTS[i];p.hid=!p.hid;if(!p.hid)delete p.hid;
+ persistProducts();renderManage();
+ toast(p.hid?"«"+p.name+"»: خارج القائمة — لن يظهر في الرصد ولا في الملف":"«"+p.name+"»: أُعيد إلى القائمة");
 }
 function editProd(i){mEdit=i;renderManage();$("#mname").focus()}
 function cancelEdit(){mEdit=-1;renderManage()}
@@ -678,6 +686,6 @@ function initDir(){
  gateHome();
 }
 initDir();
-$("#ver").textContent="المديرية الجهوية للتجارة-سطيف "+"001";
+$("#ver").textContent="المديرية الجهوية للتجارة-سطيف "+"01";
 openDB().then(refreshHome);
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
