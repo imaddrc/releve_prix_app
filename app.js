@@ -613,7 +613,7 @@ function showManage(){
 function renderManage(){
  const c=$("#mcat").value;
  const l=PRODUCTS.map((p,i)=>[p,i]).filter(([p])=>p.cat===c);
- $("#mlist").innerHTML=l.length?l.map(([p,i],k)=>`<div class="ordrow${i===mEdit?" editing":""}${p.off?" off":""}${p.hid?" hid":""}"><span class="on">${esc(p.name)} <small class="muted">— ${esc(p.unit)}${p.def>0?` — <bdi dir="ltr">${p.def}</bdi> دج`:""}</small><small class="fr">${esc(p.fr||"")}</small>${p.off?'<small class="offtag">🚫 غير متوفر موسمياً</small>':""}${p.hid?'<small class="offtag hidtag">👁‍🗨 خارج القائمة — مخفي من الرصد والتصدير</small>':""}</span><button class="mv sm" ${k===0?"disabled":""} onclick="moveProd(${i},-1)">▲</button><button class="mv sm" ${k===l.length-1?"disabled":""} onclick="moveProd(${i},1)">▼</button><button class="mv sm" title="${p.hid?'إرجاع إلى القائمة':'خارج القائمة (إخفاء)'}" onclick="toggleHid(${i})">${p.hid?"👁":"🙈"}</button><button class="mv sm" title="غير متوفر موسمياً" onclick="toggleOff(${i})">${p.off?"✅":"🚫"}</button><button class="mv sm" onclick="editProd(${i})">✎</button><button class="mv sm" style="color:var(--rd)" onclick="delProd(${i})">🗑</button></div>`).join(""):'<p class="muted">لا توجد منتجات في هذه الفئة</p>';
+ $("#mlist").innerHTML=l.length?l.map(([p,i],k)=>`<div class="ordrow${i===mEdit?" editing":""}${p.off?" off":""}${p.hid?" hid":""}"><span class="on">${esc(p.name)} <small class="muted">— ${esc(p.unit)}${p.def>0?` — <bdi dir="ltr">${p.def}</bdi> دج`:""}</small><small class="fr">${esc(p.fr||"")}</small>${p.off?'<small class="offtag">🚫 غير متوفر موسمياً</small>':""}${p.hid?'<small class="offtag hidtag">✖ خارج القائمة — مخفي من الرصد والتصدير</small>':""}</span><button class="mv sm" ${k===0?"disabled":""} onclick="moveProd(${i},-1)">▲</button><button class="mv sm" ${k===l.length-1?"disabled":""} onclick="moveProd(${i},1)">▼</button><button class="mv sm" title="${p.hid?'إرجاع إلى القائمة':'خارج القائمة (إخفاء)'}" onclick="toggleHid(${i})">${p.hid?"↩":"✖"}</button><button class="mv sm" title="غير متوفر موسمياً" onclick="toggleOff(${i})">${p.off?"✅":"🚫"}</button><button class="mv sm" onclick="editProd(${i})">✎</button><button class="mv sm" style="color:var(--rd)" onclick="delProd(${i})">🗑</button></div>`).join(""):'<p class="muted">لا توجد منتجات في هذه الفئة</p>';
  const e=mEdit>=0?PRODUCTS[mEdit]:null;
  $("#mmoveBox").style.display=e?"":"none";
  if(e){$("#mmove").innerHTML=CATS.map(([n,i,fr])=>`<option value="${esc(n)}">${esc(n)}</option>`).join("");$("#mmove").value=e.cat}
@@ -686,6 +686,6 @@ function initDir(){
  gateHome();
 }
 initDir();
-$("#ver").textContent="المديرية الجهوية للتجارة-سطيف "+"01";
+$("#ver").textContent="المديرية الجهوية للتجارة-سطيف "+"0001";
 openDB().then(refreshHome);
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
