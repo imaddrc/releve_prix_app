@@ -1,5 +1,6 @@
-const V = "prix-v014";
+const V = "prix-v003";
 const CORE = ["./", "index.html", "style.css", "app.js", "manifest.json", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"];
+/* الصور اختيارية: غياب أحدها لا يُفشل التثبيت */
 const IMGS = ["tomato", "onion", "carrot", "apple", "banana", "orange"].map(n => "img/" + n + ".jpg");
 
 self.addEventListener("install", e => {
